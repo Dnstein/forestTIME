@@ -112,7 +112,7 @@ data_midpt <- fia_annualize(data, use_mortyr = FALSE)
 data_midpt_stepwise <- data |>
   expand_data() |> #has placeholder values (e.g. 999) for some variables to ensure correct interpolation
   adjust_mortality(use_mortyr = FALSE) |>
-  interpolate_data() |> #has incorrect values for trees that die or fall between surveys
+  interpolate_data() #has incorrect values for trees that die or fall between surveys
 ```
 
 ```{r}
