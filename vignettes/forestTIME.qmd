@@ -150,10 +150,10 @@ If trees are interpolated to below FIA thresholds for being measured (DIA \< 1, 
 
 ```{r}
 #| label: interpolate-data
-data_interpolated <- interpolate_data(data_midpt)
+data_interpolated_midpt <- interpolate_data(data_midpt)
 data_interpolated_midpt
 
-data_interpolated <- interpolate_data(data_mortyr)
+data_interpolated_mortyr <- interpolate_data(data_mortyr)
 data_interpolated_mortyr
 ```
 
