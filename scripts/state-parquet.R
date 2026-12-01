@@ -12,24 +12,26 @@ data <-
   fia_load(states = state) |>
   fia_tidy()
 
-# Expand to include all years between surveys and interpolate/extrapolate
-data_interpolated <- data |> expand_data() |> interpolate_data()
+# Expand to include all years between surveys
+data_expanded <- data |> expand_data()
 
-# Adjust for mortality and estimate carbon.
+# Adjust for mortality, annualize data, and estimate carbon.
 # If any trees use the `MORTYR` variable, use both methods for adjusting for mortality
 do_both <- any(!is.na(data$MORTYR))
 
 if (do_both) {
   data_mortyr <-
-    data_interpolated |>
-    adjust_mortality(use_mortyr = TRUE) #|>
+    data_expanded |>
+    adjust_mortality(use_mortyr = TRUE) |>
+    interpolate_data() #|>
   # fia_allometry() |>
   # fia_split_composite_ids()
 }
 
 data_midpt <-
-  data_interpolated |>
-  adjust_mortality(use_mortyr = FALSE) #|>
+  data_expanded |>
+  adjust_mortality(use_mortyr = FALSE) |>
+  interpolate_data() #|>
 # fia_allometry() |>
 # fia_split_composite_ids()
 
