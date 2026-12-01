@@ -5,7 +5,7 @@
 #'
 #' @param data_prepped tibble produced by [prep_carbon()].
 #' @author David Walker
-#' @noRd
+#' @keywords internal
 #' @returns a tibble
 tree_allometry <- function(data_prepped) {
   med_cr_prop <-

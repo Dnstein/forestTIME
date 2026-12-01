@@ -4,7 +4,7 @@
 \alias{fia_annualize}
 \title{Create annualized FIA data}
 \usage{
-fia_annualize(data_tidy, year_var = c("INVYR", "MEASYEAR"), use_mortyr = TRUE)
+fia_annualize(data_tidy, year_var = c("INVYR", "MEASYEAR"), use_mortyr = FALSE)
 }
 \arguments{
 \item{data_tidy}{A tibble produced by \code{\link[=fia_tidy]{fia_tidy()}}.}
@@ -12,7 +12,8 @@ fia_annualize(data_tidy, year_var = c("INVYR", "MEASYEAR"), use_mortyr = TRUE)
 \item{year_var}{character indicating which year variable to use; default is \code{INVYR}.}
 
 \item{use_mortyr}{logical; Use \code{MORTYR} (if recorded) as the first year a
-tree was dead? Passed to \code{\link[=adjust_mortality]{adjust_mortality()}}.}
+tree was dead? Passed to \code{\link[=adjust_mortality]{adjust_mortality()}}. The default for this argument is
+use_mortyr = false, midpoint mortality assignment.}
 }
 \description{
 Converts tidied panel data into annualized data with interpolated measurements
@@ -22,11 +23,11 @@ functions.
 }
 \details{
 First, data is expanded by \code{\link[=expand_data]{expand_data()}} to add rows for years between
-inventories for each tree in the data. Next, data is interpolated with
-\code{\link[=interpolate_data]{interpolate_data()}}. Finally, \code{\link[=adjust_mortality]{adjust_mortality()}} is applied. For trees
+inventories for each tree in the data. Next, \code{\link[=adjust_mortality]{adjust_mortality()}} is applied. For trees
 that die and/or fall between inventories, we adjust their history according
 either to a recorded \code{MORTYR} (if \code{use_morty = TRUE}) or, as a fall-back, the
-midpoint between surveys, rounded down. Unlike these intermediate functions,
+midpoint between surveys, rounded down. Finally, data is interpolated with
+\code{\link[=interpolate_data]{interpolate_data()}}. Unlike these intermediate functions,
 \code{fia_annualize()} produces a dataset which can be safely used for other
 analyses (with the caveat that all of this is experimental).
 }
@@ -47,5 +48,5 @@ data_annualized <- fia_annualize(data_tidy)
 }
 \seealso{
 For more details on each step, see: \code{\link[=expand_data]{expand_data()}},
-\code{\link[=interpolate_data]{interpolate_data()}}, \code{\link[=adjust_mortality]{adjust_mortality()}}
+\code{\link[=adjust_mortality]{adjust_mortality()}}, \code{\link[=interpolate_data]{interpolate_data()}}
 }

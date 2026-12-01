@@ -32,7 +32,7 @@
 #' (NFI). USDA Forest Service.
 #' <https://research.fs.usda.gov/understory/forest-inventory-and-analysis-database-user-guide-nfi>
 #'
-#' @param data_adjusted tibble produced by [adjust_data()]
+#' @param data_adjusted tibble produced by [adjust_mortality()]
 #' @export
 #' @keywords internal
 #' @returns a tibble

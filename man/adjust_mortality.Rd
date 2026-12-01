@@ -2,36 +2,95 @@
 % Please edit documentation in R/adjust_mortality.R
 \name{adjust_mortality}
 \alias{adjust_mortality}
-\title{Adjust interpolated tables for mortality}
+\title{Adjust expanded tables for mortality}
 \usage{
-adjust_mortality(data_interpolated, use_mortyr = TRUE)
+adjust_mortality(data_expanded, use_mortyr = FALSE)
 }
 \arguments{
-\item{data_interpolated}{tibble created by \code{\link[=interpolate_data]{interpolate_data()}}}
+\item{data_expanded}{tibble created by \code{\link[=expand_data]{expand_data()}}}
 
 \item{use_mortyr}{logical; use \code{MORTYR} (if recorded) as the first year a
-tree was dead?}
+tree was dead? The default for this argument is
+use_mortyr = false, midpoint mortality assignment.}
 }
 \value{
 a tibble
 }
 \description{
-This is an "internal" function—most users will want to run \code{\link[=fia_annualize]{fia_annualize()}}
-instead. Trees in the input \code{data_interpolated} already have had their switch
-to \code{STATUSCD} 2 (i.e. death) interpolated to the midpoint (rounded down)
-between it's last survey alive and first survey dead.
+This is an "internal" function most users will want to run \code{\link[=fia_annualize]{fia_annualize()}} instead.
 }
 \details{
-This does the following:
+Under the FIA sampling design, trees are observed only at discrete inventory years. When a
+tree changes status between two observations (e.g., live -> standing dead, standing dead ->
+fallen), the exact transition year is generally unknown.
+
+This function inserts mortality transitions into the expanded dataset before interpolation
+occurs so that mortality timing is consistent.
+
+This function does the following:
 \itemize{
-\item Optionally figures out if a tree has a recorded \code{MORTYR} and uses that for
-the transition to \code{STATUSCD} 2 instead of the interpolated values. If the
-tree is alive (\code{STATUSCD} 1) in \code{MORTYR}, then it is assumed it died in the
-following year.
-\item Adjusts \code{STANDING_DEAD_CD} so that it only applies to dead trees
-\item Adjusts \code{DECAYCD} so that it only applies to standing dead trees
-\item Adjusts \code{DIA}, \code{HT}, \code{ACTUALHT}, \code{CULL}, and \code{CR} so that they only apply
-to live or standing dead trees in sampled conditions.
+\item Optionally figures out if a tree has a recorded \code{MORTYR} and uses that for the transition
+to \code{STATUSCD} 2 instead of the interpolated values. If the tree status is alive (\code{STATUSCD}
+}
+\enumerate{
+\item in \code{MORTYR}, then it is assumed it died in the following year
+}
+\itemize{
+\item Prepars dataset for trees that experience a \code{STATUSCD} transition for interpolation
+(regarless of midpoint vs MORTYR selection) by moving t2 values between observations to the
+transition year between measurements. This prevents dead trees from growing.
+}
+
+Things that can happen to a tree from t1 to t2
+
+Live (STATUSCD = 1, STANDING_DEAD_CD = NA) -> Live (STATUSCD = 1, STANDING_DEAD_CD = NA)
+\itemize{
+\item If a tree is alive at t1 and at t2 then no adjustment is needed.
+}
+
+Live (STATUSCD = 1, STANDING_DEAD_CD = NA) -> Standing dead (STATUSCD = 2, STANDING_DEAD_CD = 1)
+\itemize{
+\item If a tree goes from alive to standing dead, the observed dead-tree measurements from the
+second observation are moved back to the transition year so that interpolation occurs
+between the live measurements at t1 and the dead measurements at the transition year
+(either midpoint or MORTYR). After that point, the tree's standing dead measurements are
+held constant until the next observation.
+}
+
+Standing Dead (STATUSCD = 2, STANDING_DEAD_CD = 1) - > Standing Dead (STATUSCD = 2, STANDING_DEAD_CD = 1)
+\itemize{
+\item Standing dead trees cannot grow. If a later observation has larger values (potentially
+due to measurement error) than the ealier standing dead observations, the earlier values
+are carried forward, replacing the larger, later values. If later observations are smaller,
+the tree can "shrink" and interpolation continues downward until the tree drops out at the
+minimum DIA threshold of 1cm.
+}
+
+Dropout transition
+\itemize{
+\item Live (STATUSCD = 1, STANDING_DEAD_CD = NA) -> Fallen Dead (STATUSCD = 2, STANDING_DEAD_CD
+= 0)
+\item Live (STATUSCD = 1, STANDING_DEAD_CD = NA) -> Nonsampled (STATUSCD = 0, STANDING_DEAD_CD =
+NA)
+\item Standing Dead (STATUSCD = 2, STANDING_DEAD_CD = 1) -> Fallen Dead (STATUSCD = 2,
+STANDING_DEAD_CD = 0)
+\item Standing Dead (STATUSCD = 2, STANDING_DEAD_CD = 1) -> Nonsampled (STATUSCD = 0,
+STANDING_DEAD_CD = NA)
+}
+
+These transitions are treated as removals from the sample population. The last observed
+measurements are copied to the transition year rather than assigning NA values. This results
+in flat interpolation between the last observed year and the dropout year.
+This prevents interpolation/ extrapolation beyond the last observation and holds tree
+measurements constant until the tree leaves the sample.
+
+use_mortyr argument
+\itemize{
+\item If you want the inferred year of death to be assigned to the field estimated year of
+mortality use use_mortyr = TRUE.
+\item If you want the inferred year of death to be assigned to the midpoint between plot
+observations use use_mortyr = FALSE. THIS IS THE DEFAULT. If nothing is specified when
+the function is run then midpoint mortality assignment will be used.
 }
 }
 \keyword{internal}

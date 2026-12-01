@@ -6,7 +6,7 @@
 #'
 #' @param data_mortyr annualized tree table already adjusted for mortality by
 #'   [adjust_mortality()].
-#' @noRd
+#' @keywords internal
 #' @returns a tibble
 prep_carbon <- function(data_mortyr) {
   cli::cli_progress_step("Prepping for estimating carbon")
@@ -74,7 +74,7 @@ prep_carbon <- function(data_mortyr) {
         CARBON_RATIO_LIVE * 100,
         CARBON_RATIO * 100
       )
-    ) |> 
+    ) |>
     dplyr::mutate(
       PROVINCE = getDivision(ECOSUBCD, TRUE),
       DIVISION = getDivision(ECOSUBCD)
